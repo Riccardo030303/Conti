@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Conti">
+<meta name="theme-color" content="#000000">
+<title>Conti Riccardo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#000;--bg1:#0d0d0d;--bg2:#151515;--bg3:#1c1c1c;
+  --gold:#FFCA00;--gold2:#ffdd55;--gold3:#c49a00;
+  --red:#ff4444;--green:#00d46a;--muted:#555;--muted2:#333;
+  --text:#fff;--text2:#aaa;--text3:#666;
+  --radius:14px;--radius-sm:8px;--font:'DM Sans',sans-serif;--mono:'Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+
+/* HEADER */
+.header{background:var(--bg);padding:52px 20px 12px;display:flex;align-items:flex-end;justify-content:space-between;flex-shrink:0}
+.header-left h1{font-family:var(--mono);font-size:22px;color:var(--gold);letter-spacing:-0.5px}
+.header-left p{font-size:12px;color:var(--text3);margin-top:2px}
+.header-right{display:flex;gap:8px}
+.icon-btn{background:var(--bg2);border:1px solid var(--muted2);border-radius:var(--radius-sm);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.icon-btn:active{transform:scale(0.92);background:var(--bg3)}
+.icon-btn svg{width:18px;height:18px;fill:var(--gold)}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 80px}
+.content::-webkit-scrollbar{display:none}
+
+/* NAV */
+.nav{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--muted2);display:grid;grid-template-columns:repeat(3,1fr);padding:0 0 env(safe-area-inset-bottom)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;background:none;border:none;color:var(--text3);font-size:10px;font-family:var(--font);cursor:pointer;transition:color .2s;letter-spacing:0.3px}
+.nav-btn svg{width:22px;height:22px;fill:currentColor;transition:transform .2s}
+.nav-btn.active{color:var(--gold)}
+.nav-btn.active svg{transform:scale(1.1)}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* YEAR TABS */
+.year-strip{display:flex;gap:6px;padding:14px 20px 6px;overflow-x:auto;scrollbar-width:none}
+.year-strip::-webkit-scrollbar{display:none}
+.year-pill{flex-shrink:0;background:var(--bg2);border:1px solid var(--muted2);border-radius:20px;color:var(--text3);font-size:12px;font-family:var(--mono);padding:5px 14px;cursor:pointer;transition:all .2s}
+.year-pill.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:700}
+
+/* MONTH STRIP */
+.month-strip{display:flex;gap:6px;padding:6px 20px 14px;overflow-x:auto;scrollbar-width:none}
+.month-strip::-webkit-scrollbar{display:none}
+.month-pill{flex-shrink:0;background:var(--bg2);border:1px solid var(--muted2);border-radius:20px;color:var(--text3);font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.month-pill.active{background:var(--bg3);color:var(--gold);border-color:var(--gold)}
+
+/* CARDS */
+.section-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:16px 20px 8px;font-family:var(--mono)}
+.card{background:var(--bg1);border:1px solid var(--muted2);border-radius:var(--radius);margin:0 16px 12px;padding:16px}
+.card-sm{background:var(--bg2);border-radius:var(--radius-sm);padding:12px}
+
+/* STATS ROW */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:var(--bg2);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+.stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-family:var(--mono)}
+.stat-val{font-size:17px;font-weight:600;font-family:var(--mono);color:var(--gold);line-height:1}
+.stat-val.red{color:var(--red)}
+.stat-val.green{color:var(--green)}
+
+/* BAR ROWS */
+.bar-list{display:flex;flex-direction:column;gap:10px}
+.bar-item{display:flex;align-items:center;gap:10px}
+.bar-name{font-size:12px;color:var(--text2);width:74px;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;background:var(--bg3);border-radius:4px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.bar-amount{font-size:11px;color:var(--gold);font-family:var(--mono);width:56px;text-align:right;flex-shrink:0}
+
+/* CHART WRAPPER */
+.chart-wrap{position:relative;width:100%}
+
+/* ANNUAL ROWS */
+.annual-row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--muted2)}
+.annual-row:last-child{border-bottom:none}
+.annual-year{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--gold);width:52px;flex-shrink:0}
+.annual-details{flex:1;display:flex;flex-direction:column;gap:4px}
+.annual-line{display:flex;justify-content:space-between;align-items:center}
+.annual-line span{font-size:12px;color:var(--text3)}
+.annual-line b{font-size:12px;font-family:var(--mono);color:var(--text)}
+.utile-badge{background:var(--bg3);border-radius:6px;padding:4px 10px;font-size:12px;font-family:var(--mono);font-weight:700}
+.utile-badge.pos{color:var(--green)}
+.utile-badge.neg{color:var(--red)}
+
+/* DONUT LAYOUT */
+.donut-layout{display:flex;gap:16px;align-items:center}
+.donut-canvas-wrap{width:130px;height:130px;flex-shrink:0;position:relative}
+.donut-canvas-wrap canvas{width:130px!important;height:130px!important}
+.legend-list{flex:1;display:flex;flex-direction:column;gap:7px}
+.legend-item{display:flex;align-items:center;gap:8px}
+.legend-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.legend-name{font-size:11px;color:var(--text2);flex:1}
+.legend-pct{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.legend-val{font-size:11px;color:var(--gold);font-family:var(--mono)}
+
+/* FORM / MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);animation:fadeIn .2s}
+.overlay.hidden{display:none}
+.modal{background:var(--bg1);border:1px solid var(--muted2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:var(--mono);font-size:16px;color:var(--gold);margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.modal-title button{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block;font-family:var(--mono)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-input{width:100%;background:var(--bg2);border:1px solid var(--muted2);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:15px;padding:12px 14px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--gold)}
+.form-select{width:100%;background:var(--bg2);border:1px solid var(--muted2);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:15px;padding:12px 14px;outline:none;-webkit-appearance:none;cursor:pointer}
+.form-select:focus{border-color:var(--gold)}
+.btn-primary{width:100%;background:var(--gold);color:#000;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;font-family:var(--font);padding:14px;cursor:pointer;margin-top:6px;transition:all .2s}
+.btn-primary:active{transform:scale(0.97);background:var(--gold3)}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);border-radius:var(--radius-sm);font-size:13px;font-family:var(--font);padding:8px 14px;cursor:pointer;transition:all .2s}
+.btn-danger:active{background:var(--red);color:#fff}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px}
+
+/* CAT MINI CHARTS */
+.cat-detail-card{background:var(--bg1);border:1px solid var(--muted2);border-radius:var(--radius);margin:0 16px 10px;padding:14px}
+.cat-detail-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cat-detail-name{font-size:13px;font-weight:500;color:var(--text)}
+.cat-total{font-size:13px;font-family:var(--mono);color:var(--gold)}
+
+/* HISTORY LIST */
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--muted2)}
+.history-item:last-child{border-bottom:none}
+.history-left{display:flex;flex-direction:column;gap:2px}
+.history-cat{font-size:12px;color:var(--gold)}
+.history-desc{font-size:11px;color:var(--text3)}
+.history-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.history-amount{font-size:14px;font-family:var(--mono);font-weight:700}
+.history-amount.income{color:var(--green)}
+.history-amount.expense{color:var(--red)}
+.history-del{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px;line-height:1}
+
+.divider{height:1px;background:var(--muted2);margin:0 20px 4px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.info-row:not(:last-child){border-bottom:1px solid var(--muted2)}
+.info-key{font-size:12px;color:var(--text3)}
+.info-val{font-size:12px;font-family:var(--mono);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-left">
+      <h1>CONTI_RC</h1>
+      <p id="header-sub">caricamento...</p>
+    </div>
+    <div class="header-right">
+      <div class="icon-btn" onclick="openAddModal()" title="Aggiungi">
+        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="main-content">
+    <div class="page active" id="page-mese">
+      <div class="year-strip" id="year-strip-mese"></div>
+      <div class="month-strip" id="month-strip"></div>
+      <div id="mese-body"></div>
+    </div>
+
+    <div class="page" id="page-anno">
+      <div id="anno-body"></div>
+    </div>
+
+    <div class="page" id="page-categorie">
+      <div class="year-strip" id="year-strip-cat"></div>
+      <div id="cat-body"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchPage('mese',this)">
+      <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg>
+      Mensile
+    </button>
+    <button class="nav-btn" onclick="switchPage('anno',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      Annuale
+    </button>
+    <button class="nav-btn" onclick="switchPage('categorie',this)">
+      <svg viewBox="0 0 24 24"><path d="M11 2v20C5.9 21.5 2 17.2 2 12s3.9-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg>
+      Categorie
+    </button>
+  </nav>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay hidden" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">Aggiungi voce</span>
+      <button onclick="closeModalNow()">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="tipo-guadagno" class="btn-primary" style="background:var(--green);color:#000" onclick="setTipo('guadagno')">+ Guadagno</button>
+        <button id="tipo-spesa" class="btn-primary" style="background:var(--bg2);color:var(--text);border:1px solid var(--muted2)" onclick="setTipo('spesa')">− Spesa</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Anno</label>
+        <select class="form-select" id="input-anno"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mese</label>
+        <select class="form-select" id="input-mese">
+          <option value="GENNAIO">Gennaio</option><option value="FEBBRAIO">Febbraio</option>
+          <option value="MARZO">Marzo</option><option value="APRILE">Aprile</option>
+          <option value="MAGGIO">Maggio</option><option value="GIUGNO">Giugno</option>
+          <option value="LUGLIO">Luglio</option><option value="AGOSTO">Agosto</option>
+          <option value="SETTEMBRE">Settembre</option><option value="OTTOBRE">Ottobre</option>
+          <option value="NOVEMBRE">Novembre</option><option value="DICEMBRE">Dicembre</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Importo (€)</label>
+      <input class="form-input" id="input-importo" type="number" step="0.01" min="0" placeholder="0.00" inputmode="decimal">
+    </div>
+    <div class="form-group" id="cat-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-select" id="input-cat">
+        <option value="MACCHINA">🚗 Macchina</option>
+        <option value="BAR">🍺 Bar</option>
+        <option value="VACANZA">✈️ Vacanza</option>
+        <option value="CIBO">🍕 Cibo</option>
+        <option value="TROIATE">🛍️ Troiate</option>
+        <option value="ALTRO">📦 Altro</option>
+        <option value="STIPENDIO">💼 Stipendio</option>
+        <option value="REGALATI">🎁 Regalati</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nota (opzionale)</label>
+      <input class="form-input" id="input-nota" type="text" placeholder="es. bollo auto, benzina...">
+    </div>
+    <button class="btn-primary" onclick="saveEntry()">Salva</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA SEED (dall'Excel) ───────────────────────────────────────────────
+const SEED = [
+  {y:2024,m:"AGOSTO",tipo:"spesa",cat:"MACCHINA",imp:282,nota:""},
+  {y:2024,m:"AGOSTO",tipo:"spesa",cat:"BAR",imp:73.5,nota:""},
+  {y:2024,m:"AGOSTO",tipo:"spesa",cat:"CIBO",imp:35,nota:""},
+  {y:2024,m:"AGOSTO",tipo:"spesa",cat:"TROIATE",imp:211,nota:""},
+  {y:2024,m:"AGOSTO",tipo:"guadagno",cat:"STIPENDIO",imp:1600,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"spesa",cat:"MACCHINA",imp:332.4,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"spesa",cat:"BAR",imp:110.5,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"spesa",cat:"VACANZA",imp:96.6,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"spesa",cat:"CIBO",imp:65.5,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"spesa",cat:"TROIATE",imp:78.7,nota:""},
+  {y:2024,m:"SETTEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1600,nota:""},
+  {y:2024,m:"OTTOBRE",tipo:"spesa",cat:"MACCHINA",imp:282.4,nota:""},
+  {y:2024,m:"OTTOBRE",tipo:"spesa",cat:"BAR",imp:61.5,nota:""},
+  {y:2024,m:"OTTOBRE",tipo:"spesa",cat:"CIBO",imp:40,nota:""},
+  {y:2024,m:"OTTOBRE",tipo:"spesa",cat:"TROIATE",imp:184.38,nota:""},
+  {y:2024,m:"OTTOBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1597,nota:""},
+  {y:2024,m:"NOVEMBRE",tipo:"spesa",cat:"MACCHINA",imp:615.4,nota:""},
+  {y:2024,m:"NOVEMBRE",tipo:"spesa",cat:"BAR",imp:88,nota:""},
+  {y:2024,m:"NOVEMBRE",tipo:"spesa",cat:"CIBO",imp:55,nota:""},
+  {y:2024,m:"NOVEMBRE",tipo:"spesa",cat:"TROIATE",imp:97,nota:""},
+  {y:2024,m:"NOVEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1603,nota:""},
+  {y:2024,m:"DICEMBRE",tipo:"spesa",cat:"MACCHINA",imp:282.4,nota:""},
+  {y:2024,m:"DICEMBRE",tipo:"spesa",cat:"VACANZA",imp:243,nota:""},
+  {y:2024,m:"DICEMBRE",tipo:"spesa",cat:"CIBO",imp:116.8,nota:""},
+  {y:2024,m:"DICEMBRE",tipo:"spesa",cat:"TROIATE",imp:494.64,nota:""},
+  {y:2024,m:"DICEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:2927,nota:"13a"},
+  {y:2025,m:"GENNAIO",tipo:"spesa",cat:"MACCHINA",imp:609.5,nota:""},
+  {y:2025,m:"GENNAIO",tipo:"spesa",cat:"BAR",imp:17,nota:""},
+  {y:2025,m:"GENNAIO",tipo:"spesa",cat:"CIBO",imp:48,nota:""},
+  {y:2025,m:"GENNAIO",tipo:"spesa",cat:"TROIATE",imp:266.2,nota:""},
+  {y:2025,m:"GENNAIO",tipo:"guadagno",cat:"STIPENDIO",imp:2054,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"spesa",cat:"MACCHINA",imp:282.4,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"spesa",cat:"BAR",imp:46,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"spesa",cat:"VACANZA",imp:45,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"spesa",cat:"CIBO",imp:40.2,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"spesa",cat:"TROIATE",imp:332,nota:""},
+  {y:2025,m:"FEBBRAIO",tipo:"guadagno",cat:"STIPENDIO",imp:1575,nota:""},
+  {y:2025,m:"MARZO",tipo:"spesa",cat:"MACCHINA",imp:282.4,nota:""},
+  {y:2025,m:"MARZO",tipo:"spesa",cat:"BAR",imp:167,nota:""},
+  {y:2025,m:"MARZO",tipo:"spesa",cat:"CIBO",imp:75,nota:""},
+  {y:2025,m:"MARZO",tipo:"spesa",cat:"TROIATE",imp:130,nota:""},
+  {y:2025,m:"MARZO",tipo:"guadagno",cat:"STIPENDIO",imp:1546,nota:""},
+  {y:2025,m:"APRILE",tipo:"spesa",cat:"MACCHINA",imp:632.4,nota:""},
+  {y:2025,m:"APRILE",tipo:"spesa",cat:"BAR",imp:58.5,nota:""},
+  {y:2025,m:"APRILE",tipo:"spesa",cat:"VACANZA",imp:236,nota:""},
+  {y:2025,m:"APRILE",tipo:"spesa",cat:"CIBO",imp:7.55,nota:""},
+  {y:2025,m:"APRILE",tipo:"spesa",cat:"TROIATE",imp:447,nota:""},
+  {y:2025,m:"APRILE",tipo:"guadagno",cat:"STIPENDIO",imp:1568,nota:""},
+  {y:2025,m:"MAGGIO",tipo:"spesa",cat:"MACCHINA",imp:630.4,nota:""},
+  {y:2025,m:"MAGGIO",tipo:"spesa",cat:"BAR",imp:63,nota:""},
+  {y:2025,m:"MAGGIO",tipo:"spesa",cat:"CIBO",imp:86.8,nota:""},
+  {y:2025,m:"MAGGIO",tipo:"spesa",cat:"TROIATE",imp:166.58,nota:""},
+  {y:2025,m:"MAGGIO",tipo:"guadagno",cat:"STIPENDIO",imp:1558,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"spesa",cat:"MACCHINA",imp:452.4,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"spesa",cat:"BAR",imp:75.5,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"spesa",cat:"VACANZA",imp:310,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"spesa",cat:"CIBO",imp:97,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"spesa",cat:"TROIATE",imp:197.9,nota:""},
+  {y:2025,m:"GIUGNO",tipo:"guadagno",cat:"STIPENDIO",imp:1568,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"spesa",cat:"MACCHINA",imp:371.4,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"spesa",cat:"BAR",imp:81,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"spesa",cat:"VACANZA",imp:82,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"spesa",cat:"CIBO",imp:167.6,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"spesa",cat:"TROIATE",imp:201,nota:""},
+  {y:2025,m:"LUGLIO",tipo:"guadagno",cat:"STIPENDIO",imp:1892,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"spesa",cat:"MACCHINA",imp:432.4,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"spesa",cat:"BAR",imp:35.5,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"spesa",cat:"VACANZA",imp:747.5,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"spesa",cat:"CIBO",imp:10,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"spesa",cat:"TROIATE",imp:89.5,nota:""},
+  {y:2025,m:"AGOSTO",tipo:"guadagno",cat:"STIPENDIO",imp:1580,nota:""},
+  {y:2025,m:"SETTEMBRE",tipo:"spesa",cat:"MACCHINA",imp:322.4,nota:""},
+  {y:2025,m:"SETTEMBRE",tipo:"spesa",cat:"BAR",imp:55.5,nota:""},
+  {y:2025,m:"SETTEMBRE",tipo:"spesa",cat:"CIBO",imp:116.6,nota:""},
+  {y:2025,m:"SETTEMBRE",tipo:"spesa",cat:"TROIATE",imp:192,nota:""},
+  {y:2025,m:"SETTEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1580,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"spesa",cat:"MACCHINA",imp:332.4,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"spesa",cat:"BAR",imp:60,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"spesa",cat:"VACANZA",imp:282.5,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"spesa",cat:"CIBO",imp:70.1,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"spesa",cat:"TROIATE",imp:80,nota:""},
+  {y:2025,m:"OTTOBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1571,nota:""},
+  {y:2025,m:"NOVEMBRE",tipo:"spesa",cat:"MACCHINA",imp:6497.93,nota:"acquisto auto"},
+  {y:2025,m:"NOVEMBRE",tipo:"spesa",cat:"BAR",imp:118.5,nota:""},
+  {y:2025,m:"NOVEMBRE",tipo:"spesa",cat:"CIBO",imp:27.5,nota:""},
+  {y:2025,m:"NOVEMBRE",tipo:"spesa",cat:"TROIATE",imp:965,nota:""},
+  {y:2025,m:"NOVEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:1597,nota:""},
+  {y:2025,m:"DICEMBRE",tipo:"spesa",cat:"MACCHINA",imp:60,nota:""},
+  {y:2025,m:"DICEMBRE",tipo:"spesa",cat:"BAR",imp:101.6,nota:""},
+  {y:2025,m:"DICEMBRE",tipo:"spesa",cat:"CIBO",imp:55.1,nota:""},
+  {y:2025,m:"DICEMBRE",tipo:"spesa",cat:"TROIATE",imp:369.43,nota:""},
+  {y:2025,m:"DICEMBRE",tipo:"guadagno",cat:"STIPENDIO",imp:2953,nota:"13a"},
+  {y:2026,m:"GENNAIO",tipo:"spesa",cat:"MACCHINA",imp:50,nota:""},
+  {y:2026,m:"GENNAIO",tipo:"spesa",cat:"BAR",imp:75,nota:""},
+  {y:2026,m:"GENNAIO",tipo:"spesa",cat:"VACANZA",imp:170,nota:""},
+  {y:2026,m:"GENNAIO",tipo:"spesa",cat:"CIBO",imp:37.7,nota:""},
+  {y:2026,m:"GENNAIO",tipo:"spesa",cat:"TROIATE",imp:19.8,nota:""},
+  {y:2026,m:"GENNAIO",tipo:"guadagno",cat:"STIPENDIO",imp:1637,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"spesa",cat:"MACCHINA",imp:50,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"spesa",cat:"BAR",imp:79.7,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"spesa",cat:"CIBO",imp:102.5,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"spesa",cat:"TROIATE",imp:9,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"spesa",cat:"ALTRO",imp:8.7,nota:""},
+  {y:2026,m:"FEBBRAIO",tipo:"guadagno",cat:"STIPENDIO",imp:1610,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"MACCHINA",imp:50,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"BAR",imp:56,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"VACANZA",imp:40,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"CIBO",imp:86,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"TROIATE",imp:131.1,nota:""},
+  {y:2026,m:"MARZO",tipo:"spesa",cat:"ALTRO",imp:50,nota:""},
+  {y:2026,m:"MARZO",tipo:"guadagno",cat:"STIPENDIO",imp:1579,nota:""},
+  {y:2026,m:"APRILE",tipo:"spesa",cat:"BAR",imp:66.5,nota:""},
+  {y:2026,m:"APRILE",tipo:"spesa",cat:"TROIATE",imp:345,nota:""},
+  {y:2026,m:"APRILE",tipo:"guadagno",cat:"STIPENDIO",imp:1604,nota:""},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+const CAT_COLORS={MACCHINA:'#e67e22',BAR:'#3498db',VACANZA:'#9b59b6',CIBO:'#2ecc71',TROIATE:'#e74c3c',ALTRO:'#95a2a9',STIPENDIO:'#FFCA00',REGALATI:'#f39c12'};
+const CAT_EMO={MACCHINA:'🚗',BAR:'🍺',VACANZA:'✈️',CIBO:'🍕',TROIATE:'🛍️',ALTRO:'📦',STIPENDIO:'💼',REGALATI:'🎁'};
+const MESI=['GENNAIO','FEBBRAIO','MARZO','APRILE','MAGGIO','GIUGNO','LUGLIO','AGOSTO','SETTEMBRE','OTTOBRE','NOVEMBRE','DICEMBRE'];
+
+let entries=[];
+let curPage='mese';
+let curYear=2026;
+let curMonth='APRILE';
+let curCatYear=2026;
+let addTipo='spesa';
+let charts={};
+
+function loadData(){
+  const saved=localStorage.getItem('conti_rc_v2');
+  if(saved){entries=JSON.parse(saved);}
+  else{entries=SEED.map((s,i)=>({...s,id:'s'+i}));saveData();}
+}
+function saveData(){localStorage.setItem('conti_rc_v2',JSON.stringify(entries));}
+function genId(){return 'e'+Date.now()+Math.random().toString(36).slice(2,6);}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────
+function fmt(v){return '€'+Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtSigned(v){return (v>=0?'+':'-')+fmt(v);}
+function getYears(){return [...new Set(entries.map(e=>e.y))].sort();}
+function getMonthsForYear(y){return [...new Set(entries.filter(e=>e.y===y).map(e=>e.m))].sort((a,b)=>MESI.indexOf(a)-MESI.indexOf(b));}
+function getEntries(y,m){return entries.filter(e=>e.y===y&&e.m===m);}
+function calcMonth(y,m){
+  const es=getEntries(y,m);
+  const g=es.filter(e=>e.tipo==='guadagno').reduce((a,e)=>a+e.imp,0);
+  const s=es.filter(e=>e.tipo==='spesa').reduce((a,e)=>a+e.imp,0);
+  return{guadagno:g,spese:s,utile:g-s,entries:es};
+}
+function calcYear(y){
+  const ms=getMonthsForYear(y);
+  return ms.reduce((acc,m)=>{const r=calcMonth(y,m);acc.g+=r.guadagno;acc.s+=r.spese;return acc;},{g:0,s:0});
+}
+function catTotalsForYear(y){
+  const totals={};
+  entries.filter(e=>e.y===y&&e.tipo==='spesa').forEach(e=>{totals[e.cat]=(totals[e.cat]||0)+e.imp;});
+  return totals;
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────
+function switchPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  curPage=id;
+  if(id==='mese') renderMese();
+  if(id==='anno') renderAnno();
+  if(id==='categorie') renderCategorie();
+  updateHeaderSub();
+}
+
+function updateHeaderSub(){
+  const sub=document.getElementById('header-sub');
+  if(curPage==='mese') sub.textContent=curMonth.charAt(0)+curMonth.slice(1).toLowerCase()+' '+curYear;
+  else if(curPage==='anno') sub.textContent='tutti gli anni';
+  else sub.textContent='anno '+curCatYear;
+}
+
+// ─── YEAR STRIPS ─────────────────────────────────────────────────────────
+function buildYearStrip(containerId, active, onChange){
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  getYears().forEach(y=>{
+    const b=document.createElement('button');
+    b.className='year-pill'+(y===active?' active':'');
+    b.textContent=y;
+    b.onclick=()=>onChange(y);
+    c.appendChild(b);
+  });
+}
+
+// ─── PAGE: MENSILE ────────────────────────────────────────────────────────
+function renderMese(){
+  const years=getYears();
+  if(!years.includes(curYear)) curYear=years[years.length-1];
+  buildYearStrip('year-strip-mese',curYear,y=>{curYear=y;const ms=getMonthsForYear(y);curMonth=ms[ms.length-1]||MESI[0];renderMese();updateHeaderSub();});
+
+  const months=getMonthsForYear(curYear);
+  if(!months.includes(curMonth)) curMonth=months[months.length-1]||MESI[0];
+
+  const strip=document.getElementById('month-strip');
+  strip.innerHTML='';
+  months.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='month-pill'+(m===curMonth?' active':'');
+    b.textContent=m.charAt(0)+m.slice(1,3).toLowerCase();
+    b.onclick=()=>{curMonth=m;renderMese();updateHeaderSub();};
+    strip.appendChild(b);
+  });
+  setTimeout(()=>{const a=strip.querySelector('.active');if(a)a.scrollIntoView({inline:'center',block:'nearest'});},10);
+
+  const {guadagno,spese,utile,entries:es}=calcMonth(curYear,curMonth);
+  const spese_per_cat={};
+  es.filter(e=>e.tipo==='spesa').forEach(e=>{spese_per_cat[e.cat]=(spese_per_cat[e.cat]||0)+e.imp;});
+  const catEntries=Object.entries(spese_per_cat).sort((a,b)=>b[1]-a[1]);
+  const maxCat=catEntries.length?catEntries[0][1]:1;
+
+  const bars=catEntries.filter(([,v])=>v>0).map(([k,v])=>`
+    <div class="bar-item">
+      <span class="bar-name">${CAT_EMO[k]||'•'} ${k}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(1)}%;background:${CAT_COLORS[k]||'#888'}"></div></div>
+      <span class="bar-amount">${fmt(v)}</span>
+    </div>`).join('');
+
+  const histRows=es.slice().reverse().map(e=>`
+    <div class="history-item">
+      <div class="history-left">
+        <span class="history-cat">${CAT_EMO[e.cat]||'•'} ${e.cat}</span>
+        ${e.nota?`<span class="history-desc">${e.nota}</span>`:''}
+      </div>
+      <div class="history-right">
+        <span class="history-amount ${e.tipo==='guadagno'?'income':'expense'}">${e.tipo==='guadagno'?'+':'-'}${fmt(e.imp)}</span>
+        <button class="history-del" onclick="deleteEntry('${e.id}')">×</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('mese-body').innerHTML=`
+    <p class="section-label">Riepilogo</p>
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-lbl">Guadagno</div><div class="stat-val">${fmt(guadagno)}</div></div>
+        <div class="stat-box"><div class="stat-lbl">Spese</div><div class="stat-val red">${fmt(spese)}</div></div>
+        <div class="stat-box"><div class="stat-lbl">Utile</div><div class="stat-val ${utile>=0?'green':'red'}">${fmtSigned(utile)}</div></div>
+      </div>
+    </div>
+    ${catEntries.length?`
+    <p class="section-label">Spese per categoria</p>
+    <div class="card"><div class="bar-list">${bars}</div></div>
+    <p class="section-label">Grafico mese</p>
+    <div class="card"><div class="chart-wrap" style="height:170px"><canvas id="mese-chart" role="img" aria-label="Grafico spese ${curMonth} ${curYear}"></canvas></div></div>
+    `:''}
+    <p class="section-label">Movimenti (${es.length})</p>
+    <div class="card">${histRows||'<div class="empty-state">Nessun movimento. Premi + per aggiungere.</div>'}</div>
+  `;
+
+  if(catEntries.length){
+    setTimeout(()=>{
+      if(charts.mese) charts.mese.destroy();
+      const ctx=document.getElementById('mese-chart');
+      if(!ctx) return;
+      charts.mese=new Chart(ctx,{
+        type:'bar',
+        data:{labels:catEntries.map(([k])=>CAT_EMO[k]+' '+k),datasets:[{data:catEntries.map(([,v])=>v),backgroundColor:catEntries.map(([k])=>CAT_COLORS[k]||'#888'),borderRadius:5,borderSkipped:false}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:9}},grid:{color:'#1c1c1c'}},y:{ticks:{color:'#666',font:{size:9},callback:v=>'€'+v},grid:{color:'#1c1c1c'}}}}
+      });
+    },30);
+  }
+}
+
+// ─── PAGE: ANNUALE ────────────────────────────────────────────────────────
+function renderAnno(){
+  const years=getYears();
+  const rows=years.map(y=>{
+    const {g,s}=calcYear(y);
+    const u=g-s;
+    const nMesi=getMonthsForYear(y).length;
+    return `<div class="annual-row">
+      <div class="annual-year">${y}</div>
+      <div class="annual-details">
+        <div class="annual-line"><span>Guadagno</span><b>${fmt(g)}</b></div>
+        <div class="annual-line"><span>Spese</span><b style="color:var(--red)">${fmt(s)}</b></div>
+        <div class="annual-line"><span>${nMesi} mesi</span><span class="utile-badge ${u>=0?'pos':'neg'}">${fmtSigned(u)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const realYears=years.filter(y=>calcYear(y).g>0||calcYear(y).s>0);
+  const allMonths=[];
+  realYears.forEach(y=>getMonthsForYear(y).forEach(m=>allMonths.push({y,m})));
+
+  document.getElementById('anno-body').innerHTML=`
+    <p class="section-label">Tutti gli anni</p>
+    <div class="card">${rows}</div>
+    <p class="section-label">Confronto annuale</p>
+    <div class="card"><div class="chart-wrap" style="height:200px"><canvas id="anno-chart" role="img" aria-label="Confronto guadagni e spese per anno"></canvas></div></div>
+    <p class="section-label">Utile mensile nel tempo</p>
+    <div class="card"><div class="chart-wrap" style="height:190px"><canvas id="trend-chart" role="img" aria-label="Andamento utile mensile"></canvas></div></div>
+  `;
+
+  setTimeout(()=>{
+    if(charts.anno) charts.anno.destroy();
+    const c1=document.getElementById('anno-chart');
+    if(c1) charts.anno=new Chart(c1,{
+      type:'bar',
+      data:{labels:realYears,datasets:[
+        {label:'Guadagno',data:realYears.map(y=>calcYear(y).g),backgroundColor:'#FFCA00',borderRadius:5,borderSkipped:false},
+        {label:'Spese',data:realYears.map(y=>calcYear(y).s),backgroundColor:'#ff4444',borderRadius:5,borderSkipped:false}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'#1c1c1c'}},y:{ticks:{color:'#666',callback:v=>'€'+v},grid:{color:'#1c1c1c'}}}}
+    });
+    if(charts.trend) charts.trend.destroy();
+    const c2=document.getElementById('trend-chart');
+    if(c2) charts.trend=new Chart(c2,{
+      type:'line',
+      data:{
+        labels:allMonths.map(({y,m})=>m.substring(0,3)+' '+y),
+        datasets:[{data:allMonths.map(({y,m})=>{const r=calcMonth(y,m);return r.utile;}),borderColor:'#FFCA00',backgroundColor:'rgba(255,202,0,0.08)',tension:0.3,fill:true,pointRadius:2,pointHoverRadius:4}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:8},maxRotation:45,autoSkip:true,maxTicksLimit:12},grid:{color:'#1c1c1c'}},y:{ticks:{color:'#666',font:{size:9},callback:v=>'€'+v},grid:{color:'#1c1c1c'}}}}
+    });
+  },30);
+}
+
+// ─── PAGE: CATEGORIE ─────────────────────────────────────────────────────
+function renderCategorie(){
+  const years=getYears();
+  if(!years.includes(curCatYear)) curCatYear=years[years.length-1];
+  buildYearStrip('year-strip-cat',curCatYear,y=>{curCatYear=y;renderCategorie();});
+
+  const totals=catTotalsForYear(curCatYear);
+  const catEntries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  const total=catEntries.reduce((a,[,v])=>a+v,0);
+  const months=getMonthsForYear(curCatYear);
+
+  const legendHtml=catEntries.filter(([,v])=>v>0).map(([k,v])=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${CAT_COLORS[k]||'#888'}"></div>
+      <span class="legend-name">${CAT_EMO[k]||'•'} ${k}</span>
+      <span class="legend-pct">${total>0?(v/total*100).toFixed(0):0}%</span>
+      <span class="legend-val">${fmt(v)}</span>
+    </div>`).join('');
+
+  const maxMonthSpesa=Math.max(...months.map(m=>calcMonth(curCatYear,m).spese),1);
+  const monthBars=months.map(m=>{
+    const sp=calcMonth(curCatYear,m).spese;
+    return `<div class="bar-item">
+      <span class="bar-name" style="font-size:11px">${m.substring(0,3)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(sp/maxMonthSpesa*100).toFixed(1)}%;background:var(--gold)"></div></div>
+      <span class="bar-amount">${fmt(sp)}</span>
+    </div>`;
+  }).join('');
+
+  const catDetailCards=catEntries.filter(([,v])=>v>0).map(([k,total_k])=>{
+    const vals=months.map(m=>{
+      const es=getEntries(curCatYear,m).filter(e=>e.tipo==='spesa'&&e.cat===k);
+      return es.reduce((a,e)=>a+e.imp,0);
+    });
+    return `<div class="cat-detail-card">
+      <div class="cat-detail-header">
+        <span class="cat-detail-name">${CAT_EMO[k]||'•'} ${k}</span>
+        <span class="cat-total">${fmt(total_k)}</span>
+      </div>
+      <div class="chart-wrap" style="height:75px"><canvas id="cc-${k}" role="img" aria-label="Andamento ${k} ${curCatYear}"></canvas></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('cat-body').innerHTML=`
+    <p class="section-label">Ripartizione spese ${curCatYear}</p>
+    <div class="card">
+      <div class="donut-layout">
+        <div class="donut-canvas-wrap"><canvas id="donut-c" role="img" aria-label="Grafico torta categorie spese ${curCatYear}"></canvas></div>
+        <div class="legend-list">${legendHtml}</div>
+      </div>
+    </div>
+    <p class="section-label">Spese mensili ${curCatYear}</p>
+    <div class="card"><div class="bar-list">${monthBars}</div></div>
+    <p class="section-label">Dettaglio per categoria</p>
+    ${catDetailCards}
+  `;
+
+  setTimeout(()=>{
+    if(charts.donut) charts.donut.destroy();
+    const dc=document.getElementById('donut-c');
+    if(dc) charts.donut=new Chart(dc,{
+      type:'doughnut',
+      data:{labels:catEntries.map(([k])=>k),datasets:[{data:catEntries.map(([,v])=>v),backgroundColor:catEntries.map(([k])=>CAT_COLORS[k]||'#888'),borderWidth:0,hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'68%'}
+    });
+    catEntries.filter(([,v])=>v>0).forEach(([k])=>{
+      if(charts['cc_'+k]) charts['cc_'+k].destroy();
+      const cx=document.getElementById('cc-'+k);
+      if(!cx) return;
+      const vals=months.map(m=>{
+        return getEntries(curCatYear,m).filter(e=>e.tipo==='spesa'&&e.cat===k).reduce((a,e)=>a+e.imp,0);
+      });
+      charts['cc_'+k]=new Chart(cx,{
+        type:'bar',
+        data:{labels:months.map(m=>m.substring(0,3)),datasets:[{data:vals,backgroundColor:CAT_COLORS[k]||'#888',borderRadius:3}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:8}},grid:{display:false}},y:{ticks:{color:'#666',font:{size:8},callback:v=>'€'+v},grid:{color:'#1c1c1c'}}}}
+      });
+    });
+  },30);
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────
+function openAddModal(){
+  const annos=document.getElementById('input-anno');
+  annos.innerHTML='';
+  [2024,2025,2026,2027].forEach(y=>{
+    const o=document.createElement('option');
+    o.value=y; o.textContent=y;
+    if(y===curYear) o.selected=true;
+    annos.appendChild(o);
+  });
+  document.getElementById('input-mese').value=curMonth;
+  document.getElementById('input-importo').value='';
+  document.getElementById('input-nota').value='';
+  setTipo('spesa');
+  document.getElementById('overlay').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('input-importo').focus(),300);
+}
+function closeModal(e){if(e.target===document.getElementById('overlay')) closeModalNow();}
+function closeModalNow(){document.getElementById('overlay').classList.add('hidden');}
+function setTipo(t){
+  addTipo=t;
+  const bg=document.getElementById('tipo-guadagno');
+  const bs=document.getElementById('tipo-spesa');
+  const cg=document.getElementById('cat-group');
+  if(t==='guadagno'){
+    bg.style.background='var(--green)';bg.style.color='#000';bg.style.border='none';
+    bs.style.background='var(--bg2)';bs.style.color='var(--text)';bs.style.border='1px solid var(--muted2)';
+    cg.style.display='block';
+  } else {
+    bs.style.background='var(--red)';bs.style.color='#fff';bs.style.border='none';
+    bg.style.background='var(--bg2)';bg.style.color='var(--text)';bg.style.border='1px solid var(--muted2)';
+    cg.style.display='block';
+  }
+}
+function saveEntry(){
+  const y=parseInt(document.getElementById('input-anno').value);
+  const m=document.getElementById('input-mese').value;
+  const imp=parseFloat(document.getElementById('input-importo').value);
+  const cat=document.getElementById('input-cat').value;
+  const nota=document.getElementById('input-nota').value.trim();
+  if(!imp||imp<=0){document.getElementById('input-importo').focus();return;}
+  entries.push({id:genId(),y,m,tipo:addTipo,cat,imp,nota});
+  saveData();
+  closeModalNow();
+  curYear=y; curMonth=m;
+  if(curPage==='mese') renderMese();
+  if(curPage==='anno') renderAnno();
+  if(curPage==='categorie') renderCategorie();
+  updateHeaderSub();
+}
+function deleteEntry(id){
+  if(!confirm('Eliminare questo movimento?')) return;
+  entries=entries.filter(e=>e.id!==id);
+  saveData();
+  if(curPage==='mese') renderMese();
+  if(curPage==='anno') renderAnno();
+  if(curPage==='categorie') renderCategorie();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+loadData();
+const years=getYears();
+curYear=Math.max(...years);
+const lastMonths=getMonthsForYear(curYear);
+curMonth=lastMonths[lastMonths.length-1];
+curCatYear=curYear;
+renderMese();
+updateHeaderSub();
+</script>
+</body>
+</html>

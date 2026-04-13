@@ -1,0 +1,22 @@
+{
+  "name": "Conti Riccardo",
+  "short_name": "Conti",
+  "description": "Gestione personale entrate e uscite",
+  "start_url": "./conti_riccardo.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/000000/FFCA00?text=RC",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/000000/FFCA00?text=RC",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
