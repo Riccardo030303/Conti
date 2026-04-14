@@ -671,7 +671,10 @@ function renderCategorie(){
 function openAddModal(){
   const annos=document.getElementById('input-anno');
   annos.innerHTML='';
-  [2024,2025,2026,2027].forEach(y=>{
+  const minY=Math.min(...getYears(),new Date().getFullYear());
+  const maxY=Math.max(...getYears(),new Date().getFullYear())+2;
+  const yearsRange=[];for(let y=minY;y<=maxY;y++) yearsRange.push(y);
+  yearsRange.forEach(y=>{
     const o=document.createElement('option');
     o.value=y; o.textContent=y;
     if(y===curYear) o.selected=true;
