@@ -164,6 +164,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <p id="header-sub">caricamento...</p>
     </div>
     <div class="header-right">
+      <div class="icon-btn" onclick="exportBackup()" title="Esporta backup">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      </div>
+      <div class="icon-btn" onclick="document.getElementById('import-file').click()" title="Importa backup">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM5 10h4v6h6v-6h4l-7-7-7 7z"/></svg>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
       <div class="icon-btn" onclick="openAddModal()" title="Aggiungi">
         <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
       </div>
@@ -729,7 +736,65 @@ function deleteEntry(id){
   if(curPage==='categorie') renderCategorie();
 }
 
+// ─── BACKUP ───────────────────────────────────────────────────────────────
+function renderCurrent(){
+  if(curPage==='mese') renderMese();
+  if(curPage==='anno') renderAnno();
+  if(curPage==='categorie') renderCategorie();
+  updateHeaderSub();
+}
+async function exportBackup(){
+  const payload={app:'conti_rc',version:2,exported:new Date().toISOString(),entries};
+  const text=JSON.stringify(payload,null,2);
+  const d=new Date();
+  const name='conti_backup_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  const file=new File([text],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:name});
+      return;
+    }
+  }catch(err){
+    if(err&&err.name==='AbortError') return;
+  }
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importBackup(ev){
+  const f=ev.target.files[0];
+  ev.target.value='';
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let list;
+    try{
+      const data=JSON.parse(r.result);
+      list=Array.isArray(data)?data:data.entries;
+      const ok=Array.isArray(list)&&list.length>0&&list.every(e=>e&&Number.isFinite(e.y)&&MESI.includes(e.m)&&(e.tipo==='guadagno'||e.tipo==='spesa')&&typeof e.cat==='string'&&Number.isFinite(e.imp));
+      if(!ok) throw new Error('formato');
+    }catch(err){
+      alert('File non valido: non sembra un backup di Conti.');
+      return;
+    }
+    if(!confirm('Importare '+list.length+' movimenti?\nI dati attuali ('+entries.length+' movimenti) verranno sostituiti.')) return;
+    entries=list.map((e,i)=>({id:e.id||(genId()+i),y:e.y,m:e.m,tipo:e.tipo,cat:e.cat,imp:e.imp,nota:e.nota||''}));
+    saveData();
+    const ys=getYears();
+    curYear=Math.max(...ys);
+    const ms=getMonthsForYear(curYear);
+    curMonth=ms[ms.length-1];
+    curCatYear=curYear;
+    renderCurrent();
+    alert('Backup importato: '+entries.length+' movimenti.');
+  };
+  r.readAsText(f);
+}
+
 // ─── INIT ─────────────────────────────────────────────────────────────────
+try{if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();}catch(e){}
 loadData();
 const years=getYears();
 curYear=Math.max(...years);
